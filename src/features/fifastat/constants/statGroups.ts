@@ -46,6 +46,6 @@ export const STAT_GROUPS: StatGroup[] = [
     key:   'goalkeeping',
     label: 'GOALKEEPING',
     color: '#06b6d4',
-    stats: ['gkDiving', 'gkHandling', 'gkKicking', 'gkReflexes', 'gkPositioning'],
+    stats: ['gkDiving', 'gkHandling', 'gkKicking', 'gkPositioning', 'gkReflexes'],
   },
 ]

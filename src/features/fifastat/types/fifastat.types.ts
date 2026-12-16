@@ -1,22 +1,8 @@
 export type Position =
-  | 'LW' | 'RW' | 'LM' | 'RM' | 'ST'
-  | 'CAM' | 'CM' | 'CDM'
-  | 'LB' | 'RB' | 'CB' | 'GK'
-
-export type StatType = 'core' | 'secondary' | 'gk' | 'special'
-
-export interface StatDef {
-  key:   string
-  label: string
-  type:  StatType
-  base:  number
-}
-
-export interface PositionData {
-  position: Position
-  stats:    StatDef[]
-  weakFoot: number   // base (1-5)
-}
+  | 'ST' | 'LW' | 'LF' | 'CF' | 'RF' | 'RW'
+  | 'CAM' | 'LM' | 'CM' | 'RM'
+  | 'LWB' | 'CDM' | 'RWB'
+  | 'LB' | 'CB' | 'RB' | 'GK'
 
 export interface RolledStat {
   key:   string
@@ -25,11 +11,18 @@ export interface RolledStat {
   value: number   // randomized result
 }
 
+export interface FaceStat {
+  label: string
+  value: number
+}
+
 export interface RolledResult {
-  position:  Position
-  stats:     RolledStat[]
-  weakFoot:  RolledStat
-  overall:   number
+  position:   Position
+  stats:      RolledStat[]
+  face:       FaceStat[]   // PAC…PHY, or DIV…POS for a goalkeeper
+  weakFoot:   RolledStat
+  skillMoves: number
+  overall:    number
 }
 
 export type Mode = 'random' | 'pick'

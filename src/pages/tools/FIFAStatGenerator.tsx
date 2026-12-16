@@ -5,7 +5,6 @@ import { FifaOverall }         from '../../features/fifastat/components/FifaOver
 import { FifaStatGroup }       from '../../features/fifastat/components/FifaStatGroup'
 import { STAT_GROUPS }         from '../../features/fifastat/constants/statGroups'
 import { calcGroupAvgs }       from '../../features/fifastat/utils/calcOverall'
-import type { Position }       from '../../features/fifastat/types/fifastat.types'
 
 const FSG_STYLES = `
   @keyframes fsg-slide-up {
@@ -34,8 +33,8 @@ const FSG_STYLES = `
 
 export default function FIFAStatGenerator() {
   const {
-    mode, picked, result, rolling, canRoll,
-    pickMode, pickPosition, roll,
+    mode, picked, result, rolling, canRoll, randomPosition, rollId,
+    pickMode, pickPosition, toggleRandomPosition, roll,
   } = useFifaStat()
 
   const groupAvgs = result ? calcGroupAvgs(result.stats) : {}
@@ -119,8 +118,71 @@ export default function FIFAStatGenerator() {
 
           {mode === 'pick' && (
             <div style={{ marginTop: 14 }}>
-              <FifaPositionGrid picked={picked} onPick={p => pickPosition(p as Position)} />
+              <FifaPositionGrid picked={picked} onPick={pickPosition} />
             </div>
+          )}
+
+          {mode === 'random' && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={randomPosition}
+              onClick={toggleRandomPosition}
+              style={{
+                marginTop:    14,
+                width:        '100%',
+                display:      'flex',
+                alignItems:   'center',
+                gap:          12,
+                padding:      '10px 12px',
+                background:   'rgba(255,255,255,0.02)',
+                border:       '1px solid rgba(255,255,255,0.08)',
+                borderRadius: 10,
+                cursor:       'pointer',
+                textAlign:    'left',
+              }}
+            >
+              <span style={{
+                width:        36,
+                height:       20,
+                flexShrink:   0,
+                borderRadius: 99,
+                position:     'relative',
+                background:   randomPosition ? 'rgba(249,115,22,0.9)' : 'rgba(255,255,255,0.14)',
+              }}>
+                <span style={{
+                  position:     'absolute',
+                  top:          3,
+                  left:         randomPosition ? 19 : 3,
+                  width:        14,
+                  height:       14,
+                  borderRadius: '50%',
+                  background:   '#fff',
+                  transition:   'left 0.15s ease',
+                }} />
+              </span>
+              <span>
+                <span style={{
+                  display:       'block',
+                  fontFamily:    'Orbitron, monospace',
+                  fontSize:      '0.52rem',
+                  fontWeight:    700,
+                  letterSpacing: '0.14em',
+                  color:         'var(--text-secondary)',
+                }}>
+                  RANDOM POSITION
+                </span>
+                <span style={{
+                  display:    'block',
+                  fontFamily: 'Rajdhani, sans-serif',
+                  fontSize:   '0.7rem',
+                  color:      'var(--text-muted)',
+                  marginTop:  2,
+                }}>
+                  {randomPosition ? 'Position is random too' : 'Best position for the rolled stats'}
+                </span>
+              </span>
+            </button>
           )}
 
           {/* Roll button */}
@@ -171,7 +233,7 @@ export default function FIFAStatGenerator() {
 
         {/* Results */}
         {result && (
-          <div style={{ animation: 'fsg-pop 0.4s ease both' }}>
+          <div key={rollId} style={{ animation: 'fsg-pop 0.4s ease both' }}>
 
             {/* Overall card */}
             <FifaOverall result={result} />
@@ -179,10 +241,15 @@ export default function FIFAStatGenerator() {
             {/* Stat groups — two column layout on wider screens */}
             <div style={{
               display:             'grid',
-              gridTemplateColumns: 'repeat(auto-fill, minmax(340px, 1fr))',
+              gridTemplateColumns: 'repeat(auto-fill, minmax(min(340px, 100%), 1fr))',
               gap:                 12,
             }}>
-              {STAT_GROUPS.map(group => (
+              {/* goalkeepers see the goalkeeping group first */}
+              {[...STAT_GROUPS].sort((a, b) =>
+                result.position === 'GK'
+                  ? Number(b.key === 'goalkeeping') - Number(a.key === 'goalkeeping')
+                  : 0,
+              ).map(group => (
                 <FifaStatGroup
                   key={group.key}
                   group={group}
@@ -207,7 +274,7 @@ export default function FIFAStatGenerator() {
               flexWrap:      'wrap',
             }}>
               <span>Bar: rolled value</span>
-              <span style={{ color: 'rgba(255,255,255,0.3)' }}>Light bar: base value</span>
+              <span>White mark: base value</span>
               <span style={{ color: '#22c55e' }}>+N above base</span>
               <span style={{ color: '#ef4444' }}>−N below base</span>
             </div>

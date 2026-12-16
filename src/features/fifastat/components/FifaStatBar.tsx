@@ -36,7 +36,7 @@ export function FifaStatBar({ stat }: FifaStatBarProps) {
 
       {/* Label */}
       <div style={{
-        width:         120,
+        width:         'clamp(80px, 26vw, 120px)',
         fontFamily:    'Rajdhani, sans-serif',
         fontSize:      '0.78rem',
         color:         'var(--text-secondary)',
@@ -50,35 +50,31 @@ export function FifaStatBar({ stat }: FifaStatBarProps) {
       </div>
 
       {/* Bar track */}
-      <div style={{
-        flex:          1,
-        height:        5,
-        background:    'rgba(255,255,255,0.07)',
-        borderRadius:  99,
-        position:      'relative',
-        overflow:      'hidden',
-      }}>
-        {/* Base marker */}
+      <div style={{ flex: 1, minWidth: 0, position: 'relative' }}>
         <div style={{
-          position:  'absolute',
-          top:       0,
-          left:      0,
-          width:     `${bPct}%`,
-          height:    '100%',
-          background: 'rgba(255,255,255,0.15)',
+          height:       5,
+          background:   'rgba(255,255,255,0.07)',
           borderRadius: 99,
-        }} />
-        {/* Rolled fill */}
+          overflow:     'hidden',
+        }}>
+          {/* Rolled fill */}
+          <div style={{
+            width:        `${pct}%`,
+            height:       '100%',
+            background:   barC,
+            borderRadius: 99,
+            transition:   'width 0.35s ease',
+            boxShadow:    `0 0 6px ${barC}66`,
+          }} />
+        </div>
+        {/* Base marker, drawn on top so it stays visible */}
         <div style={{
           position:   'absolute',
-          top:        0,
-          left:       0,
-          width:      `${pct}%`,
-          height:     '100%',
-          background: barC,
-          borderRadius: 99,
-          transition:  'width 0.35s ease',
-          boxShadow:   `0 0 6px ${barC}66`,
+          top:        -2,
+          left:       `calc(${bPct}% - 1px)`,
+          width:      2,
+          height:     9,
+          background: 'rgba(255,255,255,0.75)',
         }} />
       </div>
 

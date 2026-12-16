@@ -6,7 +6,7 @@ interface FifaModeSelectorProps {
 }
 
 const MODES: { value: Mode; label: string; sub: string }[] = [
-  { value: 'random', label: 'RANDOM ALL',     sub: 'Position + stats randomized' },
+  { value: 'random', label: 'RANDOM ALL',     sub: 'Everything randomized'       },
   { value: 'pick',   label: 'BY POSITION',    sub: 'You choose the position'      },
 ]
 
