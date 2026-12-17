@@ -1,4 +1,5 @@
 import { useFifaStat }         from '../../features/fifastat/hooks/useFifaStat'
+import { FifaAutoRoll }        from '../../features/fifastat/components/FifaAutoRoll'
 import { FifaModeSelector }    from '../../features/fifastat/components/FifaModeSelector'
 import { FifaPositionGrid }    from '../../features/fifastat/components/FifaPositionGrid'
 import { FifaOverall }         from '../../features/fifastat/components/FifaOverall'
@@ -35,7 +36,11 @@ export default function FIFAStatGenerator() {
   const {
     mode, picked, result, rolling, canRoll, randomPosition, rollId,
     pickMode, pickPosition, toggleRandomPosition, roll,
+    target, setTarget, validTarget, auto, startAuto, stopAuto,
   } = useFifaStat()
+
+  const autoRunning = auto.status === 'running'
+  const canPress    = canRoll && !rolling && !autoRunning
 
   const groupAvgs = result ? calcGroupAvgs(result.stats) : {}
 
@@ -114,6 +119,8 @@ export default function FIFAStatGenerator() {
             MODE
           </div>
 
+          {/* settings are locked while auto rolling */}
+          <fieldset disabled={autoRunning} style={{ border: 0, margin: 0, padding: 0, minWidth: 0 }}>
           <FifaModeSelector mode={mode} onSelect={pickMode} />
 
           {mode === 'pick' && (
@@ -185,11 +192,13 @@ export default function FIFAStatGenerator() {
             </button>
           )}
 
+          </fieldset>
+
           {/* Roll button */}
           <button
             className="fsg-roll-btn"
             onClick={roll}
-            disabled={!canRoll || rolling}
+            disabled={!canPress}
             style={{
               marginTop:     16,
               width:         '100%',
@@ -198,14 +207,14 @@ export default function FIFAStatGenerator() {
               fontSize:      '0.62rem',
               fontWeight:    900,
               letterSpacing: '0.22em',
-              background:    canRoll && !rolling
+              background:    canPress
                 ? 'linear-gradient(135deg, rgba(249,115,22,0.9), rgba(234,88,12,0.9))'
                 : 'rgba(255,255,255,0.04)',
-              border:        `1px solid ${canRoll && !rolling ? 'rgba(249,115,22,0.6)' : 'rgba(255,255,255,0.08)'}`,
+              border:        `1px solid ${canPress ? 'rgba(249,115,22,0.6)' : 'rgba(255,255,255,0.08)'}`,
               borderRadius:  10,
-              color:         canRoll && !rolling ? '#fff' : 'var(--text-muted)',
-              cursor:        canRoll && !rolling ? 'pointer' : 'default',
-              boxShadow:     canRoll && !rolling ? '0 0 24px rgba(249,115,22,0.3)' : 'none',
+              color:         canPress ? '#fff' : 'var(--text-muted)',
+              cursor:        canPress ? 'pointer' : 'default',
+              boxShadow:     canPress ? '0 0 24px rgba(249,115,22,0.3)' : 'none',
               display:       'flex',
               alignItems:    'center',
               justifyContent: 'center',
@@ -229,6 +238,18 @@ export default function FIFAStatGenerator() {
               <>⚽ {mode === 'random' ? 'RANDOM ROLL' : `ROLL ${picked ?? '—'}`}</>
             )}
           </button>
+
+          {mode === 'random' && (
+            <FifaAutoRoll
+              target={target}
+              onTarget={setTarget}
+              validTarget={validTarget}
+              auto={auto}
+              busy={rolling}
+              onStart={startAuto}
+              onStop={stopAuto}
+            />
+          )}
         </div>
 
         {/* Results */}
