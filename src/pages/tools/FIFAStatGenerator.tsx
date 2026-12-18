@@ -37,6 +37,7 @@ export default function FIFAStatGenerator() {
     mode, picked, result, rolling, canRoll, randomPosition, rollId,
     pickMode, pickPosition, toggleRandomPosition, roll,
     target, setTarget, validTarget, auto, startAuto, stopAuto,
+    excluded, toggleExcluded, clearExcluded, hasPosition,
   } = useFifaStat()
 
   const autoRunning = auto.status === 'running'
@@ -248,6 +249,10 @@ export default function FIFAStatGenerator() {
               busy={rolling}
               onStart={startAuto}
               onStop={stopAuto}
+              excluded={excluded}
+              onToggleExclude={toggleExcluded}
+              onClearExclude={clearExcluded}
+              hasPosition={hasPosition}
             />
           )}
         </div>

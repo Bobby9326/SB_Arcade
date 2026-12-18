@@ -1,5 +1,7 @@
 import type { CSSProperties } from 'react'
 import type { AutoState } from '../hooks/useFifaStat'
+import type { Position } from '../types/fifastat.types'
+import { ALL_POSITIONS } from '../constants/positions'
 
 interface FifaAutoRollProps {
   target:      { min: string; max: string }
@@ -9,6 +11,10 @@ interface FifaAutoRollProps {
   busy:        boolean
   onStart:     () => void
   onStop:      () => void
+  excluded:        Position[]
+  onToggleExclude: (p: Position) => void
+  onClearExclude:  () => void
+  hasPosition:     boolean
 }
 
 const PRESETS = [
@@ -28,9 +34,10 @@ const LABEL: CSSProperties = {
 
 export function FifaAutoRoll({
   target, onTarget, validTarget, auto, busy, onStart, onStop,
+  excluded, onToggleExclude, onClearExclude, hasPosition,
 }: FifaAutoRollProps) {
   const running  = auto.status === 'running'
-  const disabled = !running && (!validTarget || busy)
+  const disabled = !running && (!validTarget || !hasPosition || busy)
   const filled   = target.min !== '' && target.max !== ''
 
   return (
@@ -99,12 +106,53 @@ export function FifaAutoRoll({
         ))}
       </div>
 
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, marginBottom: 8 }}>
+        <div style={LABEL}>EXCLUDE POSITIONS</div>
+        {excluded.length > 0 && !running && (
+          <button type="button" onClick={onClearExclude} style={{
+            background: 'none', border: 0, cursor: 'pointer', padding: 0,
+            fontFamily: 'Orbitron, monospace', fontSize: '0.42rem', letterSpacing: '0.16em', color: 'var(--accent)',
+          }}>
+            CLEAR
+          </button>
+        )}
+      </div>
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(46px, 1fr))', gap: 6 }}>
+        {ALL_POSITIONS.map(pos => {
+          const off = excluded.includes(pos)
+          return (
+            <button
+              key={pos}
+              type="button"
+              aria-pressed={off}
+              aria-label={`${off ? 'Include' : 'Exclude'} ${pos}`}
+              disabled={running}
+              onClick={() => onToggleExclude(pos)}
+              style={{
+                padding:        '8px 0',
+                fontFamily:     'Orbitron, monospace',
+                fontSize:       '0.5rem',
+                fontWeight:     700,
+                background:     off ? 'rgba(239,68,68,0.12)' : 'rgba(255,255,255,0.04)',
+                border:         `1px solid ${off ? 'rgba(239,68,68,0.5)' : 'rgba(255,255,255,0.1)'}`,
+                borderRadius:   8,
+                color:          off ? '#ef4444' : 'var(--text-secondary)',
+                textDecoration: off ? 'line-through' : 'none',
+                cursor:         running ? 'default' : 'pointer',
+              }}
+            >
+              {pos}
+            </button>
+          )
+        })}
+      </div>
+
       <button
         type="button"
         onClick={running ? onStop : onStart}
         disabled={disabled}
         style={{
-          marginTop:     10,
+          marginTop:     12,
           width:         '100%',
           padding:       '12px 0',
           fontFamily:    'Orbitron, monospace',
@@ -133,7 +181,8 @@ export function FifaAutoRoll({
         {auto.status === 'found'   && `Found after ${auto.count.toLocaleString()} rolls`}
         {auto.status === 'stopped' && `Stopped after ${auto.count.toLocaleString()} rolls · showing best (${auto.best})`}
         {auto.status === 'idle' && (
-          filled && !validTarget ? 'Use whole numbers 1–99, MIN not above MAX'
+          !hasPosition           ? 'Every position is excluded'
+          : filled && !validTarget ? 'Use whole numbers 1–99, MIN not above MAX'
           : !filled              ? 'Set a target to start'
           : Number(target.min) >= 90 ? '90+ is very rare and can take several minutes'
           : ''

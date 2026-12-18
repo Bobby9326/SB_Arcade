@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useRef } from 'react'
 import type { Position, RolledResult, Mode } from '../types/fifastat.types'
 import { rollPosition, rollRandom } from '../utils/randomize'
+import { ALL_POSITIONS } from '../constants/positions'
 
 /* AUTO ROLL speed: ROLLS_PER_TICK every TICK_MS ≈ 200 rolls per second */
 const TICK_MS        = 100
@@ -25,6 +26,7 @@ export function useFifaStat() {
   // target stays as typed text so the inputs can be edited freely
   const [target, setTarget] = useState({ min: '', max: '' })
   const [auto,   setAuto]   = useState<AutoState>(IDLE)
+  const [excluded, setExcluded] = useState<Position[]>([])   // positions AUTO ROLL must not stop on
 
   const timer   = useRef<number | undefined>(undefined)
   const bestRef = useRef<RolledResult | null>(null)
@@ -34,6 +36,13 @@ export function useFifaStat() {
   const max = Number(target.max)
   const validTarget = Number.isInteger(min) && Number.isInteger(max)
     && min >= 1 && max <= 99 && min <= max
+
+  const hasPosition = excluded.length < ALL_POSITIONS.length
+
+  const toggleExcluded = useCallback((p: Position) => {
+    setExcluded(list => list.includes(p) ? list.filter(x => x !== p) : [...list, p])
+  }, [])
+  const clearExcluded = useCallback(() => setExcluded([]), [])
 
   const clearTimer = () => window.clearInterval(timer.current)
   useEffect(() => clearTimer, [])   // stop when leaving the page
@@ -58,18 +67,21 @@ export function useFifaStat() {
   }, [mode, picked, randomPosition])
 
   const startAuto = () => {
-    if (!validTarget || mode !== 'random') return
+    if (!validTarget || !hasPosition || mode !== 'random') return
     clearTimer()
     bestRef.current = null
     count.current = 0
     setResult(null)
     setAuto({ ...IDLE, status: 'running' })
 
+    const skip = new Set(excluded)
+
     timer.current = window.setInterval(() => {
       let last!: RolledResult
       for (let i = 0; i < ROLLS_PER_TICK; i++) {
         last = rollRandom(randomPosition)
         count.current++
+        if (skip.has(last.position)) continue   // unwanted position: roll again
         if (!bestRef.current || last.overall > bestRef.current.overall) bestRef.current = last
 
         if (last.overall >= min && last.overall <= max) {
@@ -79,8 +91,8 @@ export function useFifaStat() {
           return
         }
       }
-      setResult(last)   // live preview
-      setAuto({ status: 'running', count: count.current, best: bestRef.current!.overall })
+      if (!skip.has(last.position)) setResult(last)   // live preview
+      setAuto({ status: 'running', count: count.current, best: bestRef.current?.overall ?? 0 })
     }, TICK_MS)
   }
 
@@ -119,6 +131,6 @@ export function useFifaStat() {
   return {
     mode, picked, result, rolling, canRoll, randomPosition, rollId,
     pickMode, pickPosition, toggleRandomPosition, roll,
-    target, setTarget, validTarget, auto, startAuto, stopAuto,
+    target, setTarget, validTarget, auto, excluded, toggleExcluded, clearExcluded, hasPosition, startAuto, stopAuto,
   }
 }
